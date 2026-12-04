@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Inteligente • Cierre Call Center 2026 (v10)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-header: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f4c81 100%);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --secondary: #6366f1;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --teal: #0d9488;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .hero-header {
+      background: var(--bg-header);
+      color: #ffffff;
+      padding: 28px 32px 34px;
+      border-bottom: 4px solid #0ea5e9;
+      box-shadow: var(--shadow-md);
+    }
+    .container {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .hero-title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-subtle);
+      padding: 18px 22px;
+      margin-top: -22px;
+      position: relative;
+      z-index: 10;
+    }
+    .filter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-reset {
+      background: #f8fafc;
+      color: #475569;
+    }
+    .btn-reset:hover { background: #e2e8f0; color: #0f172a; }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+    .filter-select {
+      width: 100%;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      background: #ffffff;
+    }
+    .filter-select.active-filter {
+      border-color: var(--primary);
+      background: #f0f9ff;
+      color: var(--primary-dark);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--accent, var(--primary));
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 6px 0 4px;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-sub {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge-pos {
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+    }
+    .badge-neu {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+    }
+    .badge-warn {
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+    }
+
+    .section-heading {
+      margin: 30px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-heading h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .section-heading span.sec-tag {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .charts-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .charts-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+    @media (max-width: 1120px) {
+      .charts-grid-2x2, .charts-sub-grid { grid-template-columns: 1fr; }
+    }
+    .chart-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .chart-card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .chart-card-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .chart-box {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+    .chart-box-sm {
+      position: relative;
+      height: 245px;
+      width: 100%;
+    }
+
+    .table-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-top: 18px;
+    }
+    .table-card-header {
+      padding: 15px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .table-card-header h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .table-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+    table.matrix-table thead th {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.71rem;
+      letter-spacing: 0.04em;
+      padding: 10px 11px;
+      text-align: right;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    table.matrix-table thead th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #0f172a;
+      min-width: 185px;
+    }
+    table.matrix-table thead th.col-total { background: #1e3a8a; }
+    table.matrix-table thead th.col-share { background: #0f4c81; }
+    table.matrix-table tbody td {
+      padding: 9px 11px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.matrix-table tbody td:first-child {
+      text-align: left;
+      font-weight: 700;
+      color: #1e293b;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+    }
+    table.matrix-table tbody tr:hover td { background: #f8fafc; }
+    table.matrix-table tbody td.cell-total { font-weight: 800; background: #f8fafc; color: #0f172a; }
+    table.matrix-table tbody td.cell-share { font-weight: 600; color: #0369a1; }
+    table.matrix-table tr.subtotal-row td {
+      background: #e0f2fe;
+      font-weight: 800;
+      color: #0369a1;
+      border-top: 1.5px solid #7dd3fc;
+      border-bottom: 1.5px solid #7dd3fc;
+    }
+    table.matrix-table tr.subtotal-row td:first-child {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    table.matrix-table tfoot td {
+      background: #e2e8f0;
+      font-weight: 800;
+      padding: 10px 11px;
+      text-align: right;
+      border-top: 2px solid #94a3b8;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    table.matrix-table tfoot td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #e2e8f0;
+      border-right: 1px solid #cbd5e1;
+    }
+    table.matrix-table tr.mom-row td {
+      background: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-top: 1px solid #cbd5e1;
+    }
+    table.matrix-table tr.mom-row td:first-child { background: #f8fafc; color: #475569; }
+
+    .footer-note {
+      margin-top: 28px;
+      padding: 16px 20px;
+      background: #e2e8f0;
+      border-radius: var(--radius-md);
+      font-size: 0.79rem;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="container">
+      <div class="hero-top">
+        <div class="hero-title-group">
+          <h1>Dashboard Inteligente • Cierre Call Center 2026</h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filter-bar" aria-label="Filtros dinámicos">
+      <div class="filter-header">
+        <div class="filter-title">🎛️ Segmentadores Dinámicos (Combo Boxes Interactivos)</div>
+        <div class="filter-actions">
+          <span id="activeFilterBadge" style="font-size:0.78rem; color:#64748b; font-weight:600;">Mostrando universo completo</span>
+          <button type="button" class="btn btn-reset" onclick="resetFilters()">✕ Limpiar Filtros</button>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label for="selMes">Mes de Activación</label>
+          <select id="selMes" class="filter-select" onchange="applyFilters()">
+            <option value="ALL">Todos los Meses (Ene → Nov '26)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="selSede">Sede Call Center</label>
+          <select id="selSede" class="filter-select" onchange="applyFilters()">
+            <option value="ALL">Todas las Sedes (Sarmiento + Alem)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="selAgencia">Agencia</label>
+          <select id="selAgencia" class="filter-select" onchange="applyFilters()">
+            <option value="ALL">Todas las Agencias</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--accent: #0284c7;">
+        <div class="kpi-label">Total N° Línea Activadas</div>
+        <div class="kpi-value" id="kpiTotalLineas">22.543</div>
+        <div class="kpi-sub">
+          <span class="badge-neu" id="kpiShareBadge">100,0% del total</span>
+          <span id="kpiRecordsNote">de 22.543 líneas totales</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--accent: #10b981;">
+        <div class="kpi-label">Promedio Mensual</div>
+        <div class="kpi-value" id="kpiPromMensual">2.049</div>
+        <div class="kpi-sub">
+          <span class="badge-pos" id="kpiActiveMonths">11 meses activos</span>
+          <span>Media mensual Ene–Nov '26</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--accent: #6366f1;">
+        <div class="kpi-label">Mes Pico de Ventas</div>
+        <div class="kpi-value" id="kpiMejorMes">SEPTIEMBRE'26</div>
+        <div class="kpi-sub">
+          <span class="badge-neu" id="kpiMejorMesVal">2.331 líneas</span>
+          <span id="kpiPeorMesNote">Mín: Ago'26 (1.575)</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--accent: #f59e0b;">
+        <div class="kpi-label">Último Mes</div>
+        <div class="kpi-value" id="kpiUltimoMes">Nov '26: 2.039</div>
+        <div class="kpi-sub">
+          <span class="badge-warn" id="kpiMomBadge">+0,6% vs Oct '26</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--accent: #0d9488;">
+        <div class="kpi-label">Líneas Únicas &amp; Unicidad</div>
+        <div class="kpi-value" id="kpiUnicas">22.510</div>
+        <div class="kpi-sub">
+          <span class="badge-pos">99,85% unicidad</span>
+          <span>33 registros repetidos</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>📈 Evolución Mensual por Dimensión <span class="sec-tag">Lectura Cronológica: Izquierda → Derecha</span></h2>
+    </div>
+
+    <section class="charts-grid-2x2">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">1. Evolución Mensual por Sede Call Center</div>
+            <div class="chart-card-desc">Comparativa cronológica Sarmiento vs. Alem (Ene → Nov '26)</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartEvolSede"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">2. Evolución Mensual por Agencia</div>
+            <div class="chart-card-desc">Desempeño mensual de ICH, MOVILBIT, PLUSCEL y FIBRAWAY</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartEvolAgencia"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">3. Evolución Mensual por Tipo de Producto</div>
+            <div class="chart-card-desc">Mezcla comercial: Pospago, Línea Nueva, Prepago, FWA y Migra</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartEvolProducto"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">4. Evolución Mensual de Principales Bases de Datos</div>
+            <div class="chart-card-desc">Tendencia de las bases líderes en volumen de activación</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartEvolBases"></canvas></div>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>📅 Cuadros de Evolución Mensual Segregados <span class="sec-tag">Meses de Izquierda a Derecha (Ene → Nov '26)</span></h2>
+    </div>
+
+    <section class="table-card">
+      <div class="table-card-header">
+        <h3>🏢 Cuadro 1: Evolución Mensual por Sede Call Center</h3>
+        <span class="table-pill">Contabilización N° Línea</span>
+      </div>
+      <div class="table-responsive">
+        <table class="matrix-table" id="tablaSede">
+          <thead id="theadSede"></thead>
+          <tbody id="tbodySede"></tbody>
+          <tfoot id="tfootSede"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-card-header">
+        <h3>🤝 Cuadro 2: Evolución Mensual por Agencia</h3>
+        <span class="table-pill">ICH • MOVILBIT • PLUSCEL • FIBRAWAY</span>
+      </div>
+      <div class="table-responsive">
+        <table class="matrix-table" id="tablaAgencia">
+          <thead id="theadAgencia"></thead>
+          <tbody id="tbodyAgencia"></tbody>
+          <tfoot id="tfootAgencia"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-card-header">
+        <h3>📦 Cuadro 3: Evolución Mensual por Tipo de Producto</h3>
+        <span class="table-pill">POSPAGO • LÍNEA NUEVA • PREPAGO • FWA • MIGRA</span>
+      </div>
+      <div class="table-responsive">
+        <table class="matrix-table" id="tablaProducto">
+          <thead id="theadProducto"></thead>
+          <tbody id="tbodyProducto"></tbody>
+          <tfoot id="tfootProducto"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-card-header">
+        <h3>🗄️ Cuadro 4: Evolución Mensual por Principales Bases de Datos</h3>
+        <span class="table-pill">Top 8 Bases + Resto Consolidado</span>
+      </div>
+      <div class="table-responsive">
+        <table class="matrix-table" id="tablaBases">
+          <thead id="theadBases"></thead>
+          <tbody id="tbodyBases"></tbody>
+          <tfoot id="tfootBases"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>🎯 Participación Acumulada por Dimensión <span class="sec-tag">Totales del Período Filtrado</span></h2>
+    </div>
+
+    <section class="charts-sub-grid">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Participación por Sede Call Center</div>
+            <div class="chart-card-desc">Peso relativo Sarmiento vs. Alem</div>
+          </div>
+        </div>
+        <div class="chart-box-sm"><canvas id="chartSedeShare"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Participación por Tipo de Producto</div>
+            <div class="chart-card-desc">Participación sobre el total de líneas</div>
+          </div>
+        </div>
+        <div class="chart-box-sm"><canvas id="chartProductoShare"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Ranking Acumulado Top Bases de Datos</div>
+            <div class="chart-card-desc">Volumen total por origen de base</div>
+          </div>
+        </div>
+        <div class="chart-box-sm"><canvas id="chartBasesRanking"></canvas></div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <div><strong>Fuente Vinculada:</strong> 2026 - Cierre Call Center (GEMINI - TM) • Pestaña <code>DatosTM</code> (22.543 registros • 1.197 combinaciones exactas) • Contabilización sobre <code>N° Línea</code>.</div>
+      <div id="lastUpdateFooter">Última verificación: Cubo exacto 100% (22.543 registros)</div>
+    </footer>
+  </main>
+
+  <script>
+    const MONTH_ORDER = [
+      "ENERO'26", "FEBRERO'26", "MARZO'26", "ABRIL'26", "MAYO'26", "JUNIO'26",
+      "JULIO'26", "AGOSTO'26", "SEPTIEMBRE'26", "OCTUBRE'26", "NOVIEMBRE'26", "DICIEMBRE'26"
+    ];
+
+    const MONTH_SHORT = {
+      "ENERO'26": "Ene '26", "FEBRERO'26": "Feb '26", "MARZO'26": "Mar '26",
+      "ABRIL'26": "Abr '26", "MAYO'26": "May '26", "JUNIO'26": "Jun '26",
+      "JULIO'26": "Jul '26", "AGOSTO'26": "Ago '26", "SEPTIEMBRE'26": "Sep '26",
+      "OCTUBRE'26": "Oct '26", "NOVIEMBRE'26": "Nov '26", "DICIEMBRE'26": "Dic '26"
+    };
+
+    const EXACT_PACKED = {"m":["ENERO'26","FEBRERO'26","MARZO'26","ABRIL'26","MAYO'26","JUNIO'26","JULIO'26","AGOSTO'26","SEPTIEMBRE'26","OCTUBRE'26","NOVIEMBRE'26"],"s":["Alem","Sarmiento"],"a":["FIBRAWAY","ICH","MOVILBIT","PLUSCEL"],"p":["FWA","LÍNEA NUEVA","MIGRA","POSPAGO","PREPAGO"],"b":["BASE CLARO","BASE INSTALACIONES","BRENDA","CALLE","CAMINANTE","COMUNICACIÓN NATIVA","CRINO","DATO PROPIO","GOOGLE","INTELINSIDE","LUCHO","PSR","QR","REDES (Martina)","REDES (Yésica)","REFERIDO"],"d":[[3,0,0,1,0,6],[3,0,0,1,4,3],[3,0,0,1,6,1],[3,0,0,1,7,10],[3,0,0,1,10,78],[3,0,0,1,14,109],[3,0,0,1,15,12],[3,0,0,3,0,19],[3,0,0,3,7,7],[3,0,0,3,10,83],[3,0,0,3,14,44],[3,0,0,3,15,4],[3,0,0,4,0,4],[3,0,0,4,7,3],[3,0,0,4,10,10],[3,0,0,4,14,7],[3,0,1,0,7,2],[3,0,1,0,15,1],[3,0,1,1,0,2],[3,0,1,1,6,2],[3,0,1,1,10,2],[3,0,1,1,14,1],[3,0,1,1,15,2],[3,0,1,3,0,22],[3,0,1,3,6,4],[3,0,1,3,7,41],[3,0,1,3,10,89],[3,0,1,3,14,124],[3,0,1,3,15,6],[3,0,1,4,0,2],[3,0,1,4,7,3],[3,0,1,4,10,10],[3,0,1,4,14,18],[3,0,1,4,15,1],[3,1,0,0,3,19],[3,1,0,0,15,2],[3,1,1,0,15,9],[3,1,1,1,1,1],[3,1,1,1,2,4],[3,1,1,1,5,1],[3,1,1,1,12,1],[3,1,1,1,13,4],[3,1,1,1,15,4],[3,1,1,3,0,8],[3,1,1,3,1,27],[3,1,1,3,2,126],[3,1,1,3,3,5],[3,1,1,3,5,76],[3,1,1,3,12,1],[3,1,1,3,13,33],[3,1,1,3,15,47],[3,1,1,4,0,1],[3,1,1,4,1,20],[3,1,1,4,2,11],[3,1,1,4,5,6],[3,1,1,4,12,4],[3,1,1,4,13,5],[3,1,1,4,15,6],[3,1,2,0,15,14],[3,1,2,1,0,2],[3,1,2,1,1,2],[3,1,2,1,2,10],[3,1,2,1,3,4],[3,1,2,1,5,8],[3,1,2,1,13,2],[3,1,2,1,15,1],[3,1,2,2,3,2],[3,1,2,3,0,18],[3,1,2,3,1,24],[3,1,2,3,2,156],[3,1,2,3,3,35],[3,1,2,3,4,1],[3,1,2,3,5,106],[3,1,2,3,11,4],[3,1,2,3,12,3],[3,1,2,3,13,51],[3,1,2,3,15,30],[3,1,2,4,1,32],[3,1,2,4,2,16],[3,1,2,4,3,7],[3,1,2,4,5,8],[3,1,2,4,11,1],[3,1,2,4,13,5],[3,1,2,4,15,10],[3,1,3,0,3,1],[3,1,3,0,15,7],[3,1,3,1,0,4],[3,1,3,1,1,25],[3,1,3,1,2,92],[3,1,3,1,3,4],[3,1,3,1,5,36],[3,1,3,1,12,4],[3,1,3,1,13,37],[3,1,3,1,15,36],[3,1,3,2,1,1],[3,1,3,2,15,1],[3,1,3,3,0,8],[3,1,3,3,1,7],[3,1,3,3,2,84],[3,1,3,3,3,24],[3,1,3,3,5,53],[3,1,3,3,12,3],[3,1,3,3,13,2],[3,1,3,3,15,26],[3,1,3,4,0,3],[3,1,3,4,1,5],[3,1,3,4,2,16],[3,1,3,4,3,7],[3,1,3,4,5,7],[3,1,3,4,12,1],[3,1,3,4,13,4],[3,1,3,4,15,1],[7,0,0,0,0,1],[7,0,0,1,0,10],[7,0,0,1,10,16],[7,0,0,1,14,22],[7,0,0,1,15,4],[7,0,0,3,0,15],[7,0,0,3,10,131],[7,0,0,3,14,38],[7,0,0,3,15,3],[7,0,0,4,0,2],[7,0,0,4,10,10],[7,0,0,4,14,5],[7,0,1,0,7,1],[7,0,1,0,10,1],[7,0,1,0,15,1],[7,0,1,1,0,10],[7,0,1,1,7,1],[7,0,1,1,10,21],[7,0,1,1,14,14],[7,0,1,3,0,20],[7,0,1,3,4,1],[7,0,1,3,6,7],[7,0,1,3,7,4],[7,0,1,3,10,117],[7,0,1,3,14,61],[7,0,1,4,0,3],[7,0,1,4,6,1],[7,0,1,4,7,3],[7,0,1,4,10,3],[7,0,1,4,14,7],[7,1,0,0,3,12],[7,1,0,0,15,6],[7,1,1,0,15,2],[7,1,1,1,1,1],[7,1,1,1,13,1],[7,1,1,1,15,1],[7,1,1,2,13,4],[7,1,1,3,0,10],[7,1,1,3,1,16],[7,1,1,3,2,47],[7,1,1,3,3,3],[7,1,1,3,4,1],[7,1,1,3,5,38],[7,1,1,3,8,1],[7,1,1,3,12,2],[7,1,1,3,13,35],[7,1,1,3,14,1],[7,1,1,3,15,35],[7,1,1,4,1,12],[7,1,1,4,2,4],[7,1,1,4,3,1],[7,1,1,4,5,2],[7,1,1,4,13,3],[7,1,1,4,15,5],[7,1,2,0,2,2],[7,1,2,0,5,1],[7,1,2,0,15,11],[7,1,2,1,0,1],[7,1,2,1,2,3],[7,1,2,1,3,1],[7,1,2,1,15,1],[7,1,2,2,1,2],[7,1,2,2,2,2],[7,1,2,2,3,3],[7,1,2,2,13,1],[7,1,2,3,0,21],[7,1,2,3,1,20],[7,1,2,3,2,103],[7,1,2,3,3,32],[7,1,2,3,5,112],[7,1,2,3,11,1],[7,1,2,3,13,60],[7,1,2,3,14,1],[7,1,2,3,15,33],[7,1,2,4,0,3],[7,1,2,4,1,22],[7,1,2,4,2,7],[7,1,2,4,3,3],[7,1,2,4,5,10],[7,1,2,4,12,1],[7,1,2,4,13,3],[7,1,2,4,15,3],[7,1,3,1,0,5],[7,1,3,1,1,13],[7,1,3,1,2,61],[7,1,3,1,3,6],[7,1,3,1,5,26],[7,1,3,1,13,28],[7,1,3,1,15,18],[7,1,3,2,3,2],[7,1,3,3,0,50],[7,1,3,3,1,4],[7,1,3,3,2,33],[7,1,3,3,3,11],[7,1,3,3,5,29],[7,1,3,3,13,4],[7,1,3,3,15,7],[7,1,3,4,0,5],[7,1,3,4,1,6],[7,1,3,4,2,11],[7,1,3,4,3,8],[7,1,3,4,5,3],[7,1,3,4,12,1],[7,1,3,4,15,5],[0,0,0,0,7,6],[0,0,0,0,10,1],[0,0,0,0,15,1],[0,0,0,1,0,5],[0,0,0,1,6,1],[0,0,0,1,7,5],[0,0,0,1,10,27],[0,0,0,1,14,23],[0,0,0,3,0,9],[0,0,0,3,4,1],[0,0,0,3,6,7],[0,0,0,3,7,3],[0,0,0,3,10,96],[0,0,0,3,14,93],[0,0,0,4,4,1],[0,0,0,4,7,2],[0,0,0,4,10,9],[0,0,0,4,14,9],[0,0,1,0,0,1],[0,0,1,1,6,7],[0,0,1,1,7,21],[0,0,1,1,10,40],[0,0,1,1,14,49],[0,0,1,1,15,3],[0,0,1,3,0,22],[0,0,1,3,6,8],[0,0,1,3,7,32],[0,0,1,3,10,128],[0,0,1,3,14,80],[0,0,1,4,0,1],[0,0,1,4,7,5],[0,0,1,4,10,12],[0,0,1,4,14,5],[0,1,0,0,3,25],[0,1,0,0,15,2],[0,1,1,0,3,4],[0,1,1,0,15,8],[0,1,1,1,0,2],[0,1,1,1,1,1],[0,1,1,1,2,10],[0,1,1,1,5,10],[0,1,1,1,13,10],[0,1,1,1,15,1],[0,1,1,2,15,1],[0,1,1,3,0,1],[0,1,1,3,1,12],[0,1,1,3,2,67],[0,1,1,3,5,73],[0,1,1,3,13,27],[0,1,1,3,15,31],[0,1,1,4,1,7],[0,1,1,4,2,8],[0,1,1,4,4,1],[0,1,1,4,5,5],[0,1,1,4,13,3],[0,1,1,4,15,9],[0,1,2,0,1,1],[0,1,2,0,15,10],[0,1,2,1,1,1],[0,1,2,1,2,13],[0,1,2,1,3,2],[0,1,2,1,5,3],[0,1,2,1,13,9],[0,1,2,1,15,6],[0,1,2,2,1,1],[0,1,2,2,2,1],[0,1,2,2,3,2],[0,1,2,2,5,1],[0,1,2,2,13,1],[0,1,2,2,15,3],[0,1,2,3,0,8],[0,1,2,3,1,18],[0,1,2,3,2,123],[0,1,2,3,3,15],[0,1,2,3,5,141],[0,1,2,3,11,1],[0,1,2,3,13,131],[0,1,2,3,15,42],[0,1,2,4,0,5],[0,1,2,4,1,17],[0,1,2,4,2,9],[0,1,2,4,3,3],[0,1,2,4,5,14],[0,1,2,4,13,7],[0,1,2,4,15,11],[0,1,3,0,5,1],[0,1,3,0,15,14],[0,1,3,1,0,2],[0,1,3,1,1,11],[0,1,3,1,2,45],[0,1,3,1,3,10],[0,1,3,1,5,42],[0,1,3,1,13,20],[0,1,3,1,15,30],[0,1,3,2,1,1],[0,1,3,2,3,4],[0,1,3,2,5,1],[0,1,3,3,0,4],[0,1,3,3,1,2],[0,1,3,3,2,66],[0,1,3,3,3,9],[0,1,3,3,5,63],[0,1,3,3,13,12],[0,1,3,3,15,27],[0,1,3,4,2,11],[0,1,3,4,3,4],[0,1,3,4,5,5],[0,1,3,4,15,3],[1,0,0,0,15,1],[1,0,0,1,0,2],[1,0,0,1,6,2],[1,0,0,1,7,31],[1,0,0,1,10,13],[1,0,0,1,14,58],[1,0,0,1,15,3],[1,0,0,3,0,16],[1,0,0,3,6,5],[1,0,0,3,7,14],[1,0,0,3,10,93],[1,0,0,3,14,96],[1,0,0,3,15,8],[1,0,0,4,0,1],[1,0,0,4,6,1],[1,0,0,4,10,8],[1,0,0,4,14,4],[1,0,0,4,15,1],[1,0,1,1,6,3],[1,0,1,1,7,1],[1,0,1,1,10,12],[1,0,1,1,14,18],[1,0,1,1,15,2],[1,0,1,3,0,7],[1,0,1,3,6,14],[1,0,1,3,7,44],[1,0,1,3,10,111],[1,0,1,3,14,54],[1,0,1,3,15,12],[1,0,1,4,0,1],[1,0,1,4,7,3],[1,0,1,4,10,11],[1,0,1,4,14,4],[1,0,1,4,15,2],[1,0,3,0,0,1],[1,1,0,0,3,17],[1,1,0,0,15,5],[1,1,1,0,2,1],[1,1,1,0,3,4],[1,1,1,0,15,7],[1,1,1,1,2,5],[1,1,1,1,5,1],[1,1,1,1,13,4],[1,1,1,1,15,3],[1,1,1,2,5,1],[1,1,1,2,15,1],[1,1,1,3,0,1],[1,1,1,3,1,5],[1,1,1,3,2,89],[1,1,1,3,5,50],[1,1,1,3,12,5],[1,1,1,3,13,12],[1,1,1,3,15,39],[1,1,1,4,1,11],[1,1,1,4,2,3],[1,1,1,4,5,4],[1,1,1,4,12,1],[1,1,1,4,15,2],[1,1,2,0,15,10],[1,1,2,1,2,1],[1,1,2,1,3,2],[1,1,2,1,5,19],[1,1,2,1,13,6],[1,1,2,1,15,3],[1,1,2,2,3,2],[1,1,2,2,5,2],[1,1,2,2,15,3],[1,1,2,3,0,2],[1,1,2,3,1,13],[1,1,2,3,2,187],[1,1,2,3,3,34],[1,1,2,3,5,171],[1,1,2,3,8,2],[1,1,2,3,11,1],[1,1,2,3,13,61],[1,1,2,3,15,47],[1,1,2,4,0,2],[1,1,2,4,1,7],[1,1,2,4,2,13],[1,1,2,4,3,13],[1,1,2,4,4,1],[1,1,2,4,5,11],[1,1,2,4,12,1],[1,1,2,4,13,4],[1,1,2,4,15,9],[1,1,3,0,15,3],[1,1,3,1,1,7],[1,1,3,1,2,59],[1,1,3,1,3,4],[1,1,3,1,5,37],[1,1,3,1,13,30],[1,1,3,1,15,18],[1,1,3,2,3,1],[1,1,3,3,1,3],[1,1,3,3,2,107],[1,1,3,3,3,8],[1,1,3,3,5,73],[1,1,3,3,13,5],[1,1,3,3,15,20],[1,1,3,4,1,5],[1,1,3,4,2,13],[1,1,3,4,3,5],[1,1,3,4,5,7],[1,1,3,4,15,4],[6,0,0,1,0,1],[6,0,0,1,7,19],[6,0,0,1,10,26],[6,0,0,1,14,13],[6,0,0,1,15,4],[6,0,0,3,0,21],[6,0,0,3,6,2],[6,0,0,3,10,147],[6,0,0,3,14,55],[6,0,0,3,15,4],[6,0,0,4,0,3],[6,0,0,4,10,6],[6,0,0,4,14,3],[6,0,1,0,7,1],[6,0,1,1,0,3],[6,0,1,1,7,4],[6,0,1,1,9,1],[6,0,1,1,10,8],[6,0,1,1,14,15],[6,0,1,3,0,35],[6,0,1,3,6,1],[6,0,1,3,7,6],[6,0,1,3,9,2],[6,0,1,3,10,139],[6,0,1,3,14,37],[6,0,1,3,15,5],[6,0,1,4,0,5],[6,0,1,4,7,1],[6,0,1,4,10,12],[6,0,1,4,14,2],[6,0,1,4,15,2],[6,1,0,0,2,1],[6,1,0,0,3,13],[6,1,1,0,2,1],[6,1,1,0,15,7],[6,1,1,1,1,1],[6,1,1,1,2,3],[6,1,1,1,4,2],[6,1,1,1,5,2],[6,1,1,1,13,5],[6,1,1,1,14,1],[6,1,1,1,15,4],[6,1,1,2,15,1],[6,1,1,3,0,5],[6,1,1,3,1,19],[6,1,1,3,2,84],[6,1,1,3,3,3],[6,1,1,3,4,4],[6,1,1,3,5,28],[6,1,1,3,12,2],[6,1,1,3,13,51],[6,1,1,3,14,1],[6,1,1,3,15,39],[6,1,1,4,1,13],[6,1,1,4,2,18],[6,1,1,4,5,5],[6,1,1,4,12,2],[6,1,1,4,13,7],[6,1,2,0,2,2],[6,1,2,0,15,14],[6,1,2,1,1,3],[6,1,2,1,2,20],[6,1,2,1,3,2],[6,1,2,1,5,6],[6,1,2,1,13,6],[6,1,2,1,15,4],[6,1,2,2,2,2],[6,1,2,2,3,7],[6,1,2,2,15,2],[6,1,2,3,0,1],[6,1,2,3,1,17],[6,1,2,3,2,110],[6,1,2,3,3,39],[6,1,2,3,5,109],[6,1,2,3,13,114],[6,1,2,3,15,50],[6,1,2,4,0,2],[6,1,2,4,1,9],[6,1,2,4,2,12],[6,1,2,4,3,8],[6,1,2,4,5,7],[6,1,2,4,12,1],[6,1,2,4,13,3],[6,1,2,4,15,5],[6,1,3,1,0,3],[6,1,3,1,1,12],[6,1,3,1,2,53],[6,1,3,1,3,6],[6,1,3,1,5,19],[6,1,3,1,13,25],[6,1,3,1,15,34],[6,1,3,2,2,1],[6,1,3,2,3,1],[6,1,3,2,15,1],[6,1,3,3,0,28],[6,1,3,3,1,12],[6,1,3,3,2,63],[6,1,3,3,3,13],[6,1,3,3,4,2],[6,1,3,3,5,64],[6,1,3,3,12,6],[6,1,3,3,13,20],[6,1,3,3,15,25],[6,1,3,4,0,3],[6,1,3,4,1,8],[6,1,3,4,2,25],[6,1,3,4,3,7],[6,1,3,4,5,8],[6,1,3,4,12,3],[6,1,3,4,13,4],[6,1,3,4,15,6],[5,0,0,1,0,15],[5,0,0,1,7,37],[5,0,0,1,10,52],[5,0,0,1,14,31],[5,0,0,1,15,10],[5,0,0,3,0,18],[5,0,0,3,4,1],[5,0,0,3,9,1],[5,0,0,3,10,100],[5,0,0,3,14,64],[5,0,0,3,15,3],[5,0,0,4,0,5],[5,0,0,4,6,1],[5,0,0,4,10,3],[5,0,0,4,14,7],[5,0,0,4,15,1],[5,0,1,0,7,2],[5,0,1,0,15,2],[5,0,1,1,0,1],[5,0,1,1,7,1],[5,0,1,1,14,5],[5,0,1,3,0,32],[5,0,1,3,6,8],[5,0,1,3,7,3],[5,0,1,3,9,2],[5,0,1,3,10,168],[5,0,1,3,14,123],[5,0,1,3,15,27],[5,0,1,4,0,7],[5,0,1,4,6,1],[5,0,1,4,7,1],[5,0,1,4,9,1],[5,0,1,4,10,6],[5,0,1,4,14,11],[5,0,1,4,15,4],[5,1,0,0,3,20],[5,1,0,0,5,1],[5,1,0,0,15,8],[5,1,1,0,15,8],[5,1,1,1,1,7],[5,1,1,1,2,14],[5,1,1,1,5,3],[5,1,1,1,13,1],[5,1,1,1,14,1],[5,1,1,1,15,4],[5,1,1,2,0,1],[5,1,1,2,2,2],[5,1,1,2,14,1],[5,1,1,3,0,4],[5,1,1,3,1,20],[5,1,1,3,2,87],[5,1,1,3,3,1],[5,1,1,3,4,2],[5,1,1,3,5,30],[5,1,1,3,12,1],[5,1,1,3,13,19],[5,1,1,3,15,28],[5,1,1,4,1,22],[5,1,1,4,2,6],[5,1,1,4,5,4],[5,1,1,4,13,5],[5,1,1,4,15,4],[5,1,2,0,15,25],[5,1,2,1,0,1],[5,1,2,1,1,4],[5,1,2,1,2,6],[5,1,2,1,3,6],[5,1,2,1,5,4],[5,1,2,1,11,1],[5,1,2,1,13,4],[5,1,2,1,15,8],[5,1,2,2,2,1],[5,1,2,2,3,7],[5,1,2,2,5,1],[5,1,2,3,0,6],[5,1,2,3,1,26],[5,1,2,3,2,151],[5,1,2,3,3,35],[5,1,2,3,5,108],[5,1,2,3,8,1],[5,1,2,3,13,95],[5,1,2,3,15,45],[5,1,2,4,1,15],[5,1,2,4,2,15],[5,1,2,4,3,17],[5,1,2,4,5,9],[5,1,2,4,13,9],[5,1,2,4,15,8],[5,1,3,1,0,3],[5,1,3,1,1,21],[5,1,3,1,2,56],[5,1,3,1,3,3],[5,1,3,1,5,16],[5,1,3,1,12,1],[5,1,3,1,13,21],[5,1,3,1,15,33],[5,1,3,2,3,3],[5,1,3,3,0,10],[5,1,3,3,1,25],[5,1,3,3,2,100],[5,1,3,3,3,17],[5,1,3,3,4,4],[5,1,3,3,5,62],[5,1,3,3,12,6],[5,1,3,3,13,1],[5,1,3,3,15,15],[5,1,3,4,0,4],[5,1,3,4,1,23],[5,1,3,4,2,13],[5,1,3,4,3,1],[5,1,3,4,5,2],[5,1,3,4,12,2],[5,1,3,4,15,8],[2,0,0,0,15,3],[2,0,0,1,0,8],[2,0,0,1,6,4],[2,0,0,1,7,36],[2,0,0,1,10,40],[2,0,0,1,14,104],[2,0,0,1,15,29],[2,0,0,3,0,19],[2,0,0,3,6,16],[2,0,0,3,7,19],[2,0,0,3,10,124],[2,0,0,3,14,104],[2,0,0,3,15,18],[2,0,0,4,0,2],[2,0,0,4,7,2],[2,0,0,4,10,8],[2,0,0,4,14,14],[2,0,0,4,15,2],[2,0,1,0,7,4],[2,0,1,0,15,2],[2,0,1,1,10,11],[2,0,1,1,14,14],[2,0,1,3,0,10],[2,0,1,3,7,4],[2,0,1,3,10,118],[2,0,1,3,14,79],[2,0,1,3,15,11],[2,0,1,4,0,3],[2,0,1,4,7,1],[2,0,1,4,10,8],[2,0,1,4,14,13],[2,0,1,4,15,1],[2,0,3,0,7,1],[2,1,0,0,3,19],[2,1,0,0,15,5],[2,1,1,0,3,5],[2,1,1,0,15,4],[2,1,1,1,1,1],[2,1,1,1,2,12],[2,1,1,1,5,1],[2,1,1,1,13,5],[2,1,1,1,15,5],[2,1,1,2,1,1],[2,1,1,2,2,1],[2,1,1,2,15,1],[2,1,1,3,0,2],[2,1,1,3,1,19],[2,1,1,3,2,135],[2,1,1,3,4,1],[2,1,1,3,5,62],[2,1,1,3,12,8],[2,1,1,3,13,14],[2,1,1,3,15,39],[2,1,1,4,1,9],[2,1,1,4,2,17],[2,1,1,4,5,8],[2,1,1,4,12,2],[2,1,1,4,13,6],[2,1,1,4,15,15],[2,1,2,0,5,1],[2,1,2,0,15,17],[2,1,2,1,1,2],[2,1,2,1,2,9],[2,1,2,1,3,3],[2,1,2,1,5,8],[2,1,2,1,12,1],[2,1,2,1,13,6],[2,1,2,1,15,2],[2,1,2,2,3,5],[2,1,2,2,15,2],[2,1,2,3,0,3],[2,1,2,3,1,19],[2,1,2,3,2,173],[2,1,2,3,3,30],[2,1,2,3,5,160],[2,1,2,3,13,74],[2,1,2,3,15,42],[2,1,2,4,1,20],[2,1,2,4,2,10],[2,1,2,4,3,4],[2,1,2,4,5,7],[2,1,2,4,13,3],[2,1,2,4,15,2],[2,1,3,0,5,1],[2,1,3,0,13,1],[2,1,3,0,15,6],[2,1,3,1,0,4],[2,1,3,1,1,21],[2,1,3,1,2,88],[2,1,3,1,3,4],[2,1,3,1,5,34],[2,1,3,1,13,35],[2,1,3,1,15,24],[2,1,3,2,3,2],[2,1,3,2,15,1],[2,1,3,3,0,7],[2,1,3,3,1,13],[2,1,3,3,2,103],[2,1,3,3,3,9],[2,1,3,3,5,83],[2,1,3,3,13,9],[2,1,3,3,15,13],[2,1,3,4,1,8],[2,1,3,4,2,11],[2,1,3,4,3,3],[2,1,3,4,5,6],[2,1,3,4,13,1],[2,1,3,4,15,5],[4,0,0,1,0,17],[4,0,0,1,6,2],[4,0,0,1,7,45],[4,0,0,1,9,2],[4,0,0,1,10,62],[4,0,0,1,14,77],[4,0,0,1,15,4],[4,0,0,3,0,5],[4,0,0,3,6,3],[4,0,0,3,9,1],[4,0,0,3,10,63],[4,0,0,3,14,50],[4,0,0,4,0,1],[4,0,0,4,6,1],[4,0,0,4,10,6],[4,0,0,4,14,11],[4,0,1,0,5,1],[4,0,1,0,10,1],[4,0,1,0,15,1],[4,0,1,1,0,1],[4,0,1,1,6,1],[4,0,1,1,7,2],[4,0,1,1,10,8],[4,0,1,1,15,1],[4,0,1,3,0,25],[4,0,1,3,6,3],[4,0,1,3,7,13],[4,0,1,3,9,1],[4,0,1,3,10,97],[4,0,1,3,14,98],[4,0,1,3,15,4],[4,0,1,4,0,8],[4,0,1,4,6,1],[4,0,1,4,7,4],[4,0,1,4,10,2],[4,0,1,4,14,11],[4,0,1,4,15,2],[4,1,0,0,3,19],[4,1,1,0,2,1],[4,1,1,0,12,1],[4,1,1,0,15,4],[4,1,1,1,1,2],[4,1,1,1,2,11],[4,1,1,1,5,4],[4,1,1,1,13,10],[4,1,1,1,15,1],[4,1,1,2,15,1],[4,1,1,3,1,29],[4,1,1,3,2,172],[4,1,1,3,3,1],[4,1,1,3,5,109],[4,1,1,3,12,1],[4,1,1,3,13,35],[4,1,1,3,15,46],[4,1,1,4,1,16],[4,1,1,4,2,23],[4,1,1,4,5,13],[4,1,1,4,12,2],[4,1,1,4,13,1],[4,1,1,4,15,5],[4,1,2,0,13,1],[4,1,2,0,15,16],[4,1,2,1,0,1],[4,1,2,1,1,2],[4,1,2,1,2,6],[4,1,2,1,3,1],[4,1,2,1,5,3],[4,1,2,1,13,7],[4,1,2,1,15,1],[4,1,2,2,2,2],[4,1,2,2,3,1],[4,1,2,2,5,2],[4,1,2,2,13,1],[4,1,2,3,0,4],[4,1,2,3,1,26],[4,1,2,3,2,123],[4,1,2,3,3,42],[4,1,2,3,5,119],[4,1,2,3,11,1],[4,1,2,3,12,1],[4,1,2,3,13,42],[4,1,2,3,15,35],[4,1,2,4,1,17],[4,1,2,4,2,26],[4,1,2,4,3,8],[4,1,2,4,5,6],[4,1,2,4,12,1],[4,1,2,4,13,13],[4,1,2,4,15,6],[4,1,3,1,0,2],[4,1,3,1,1,13],[4,1,3,1,2,64],[4,1,3,1,3,6],[4,1,3,1,5,19],[4,1,3,1,12,2],[4,1,3,1,13,38],[4,1,3,1,15,32],[4,1,3,2,3,2],[4,1,3,2,15,2],[4,1,3,3,0,5],[4,1,3,3,1,13],[4,1,3,3,2,59],[4,1,3,3,3,17],[4,1,3,3,5,46],[4,1,3,3,12,4],[4,1,3,3,13,3],[4,1,3,3,15,15],[4,1,3,4,0,1],[4,1,3,4,1,7],[4,1,3,4,2,7],[4,1,3,4,3,10],[4,1,3,4,5,4],[4,1,3,4,12,4],[4,1,3,4,15,4],[10,0,0,1,0,7],[10,0,0,1,7,8],[10,0,0,1,10,13],[10,0,0,1,14,19],[10,0,0,1,15,9],[10,0,0,3,0,44],[10,0,0,3,4,1],[10,0,0,3,7,17],[10,0,0,3,10,148],[10,0,0,3,14,73],[10,0,0,3,15,17],[10,0,0,4,0,5],[10,0,0,4,7,3],[10,0,0,4,10,10],[10,0,0,4,14,7],[10,0,0,4,15,1],[10,0,1,1,0,6],[10,0,1,1,6,1],[10,0,1,1,7,2],[10,0,1,1,10,25],[10,0,1,1,15,21],[10,0,1,3,0,74],[10,0,1,3,7,5],[10,0,1,3,10,159],[10,0,1,3,14,108],[10,0,1,3,15,43],[10,0,1,4,0,10],[10,0,1,4,10,8],[10,0,1,4,14,11],[10,0,1,4,15,8],[10,1,0,0,0,1],[10,1,0,0,3,1],[10,1,0,0,5,1],[10,1,0,0,15,1],[10,1,1,0,15,5],[10,1,1,1,0,2],[10,1,1,1,2,1],[10,1,1,3,0,4],[10,1,1,3,1,13],[10,1,1,3,2,41],[10,1,1,3,5,17],[10,1,1,3,8,12],[10,1,1,3,13,27],[10,1,1,3,15,16],[10,1,1,4,1,4],[10,1,1,4,2,1],[10,1,1,4,5,2],[10,1,1,4,8,2],[10,1,1,4,13,4],[10,1,1,4,15,4],[10,1,2,0,5,2],[10,1,2,0,15,6],[10,1,2,1,2,4],[10,1,2,1,3,6],[10,1,2,1,5,1],[10,1,2,1,8,2],[10,1,2,1,13,3],[10,1,2,1,15,1],[10,1,2,2,2,2],[10,1,2,2,3,1],[10,1,2,2,5,6],[10,1,2,2,15,16],[10,1,2,3,0,29],[10,1,2,3,1,20],[10,1,2,3,2,149],[10,1,2,3,3,33],[10,1,2,3,5,84],[10,1,2,3,8,25],[10,1,2,3,13,37],[10,1,2,3,15,53],[10,1,2,4,0,5],[10,1,2,4,1,15],[10,1,2,4,2,21],[10,1,2,4,3,7],[10,1,2,4,5,10],[10,1,2,4,8,2],[10,1,2,4,13,3],[10,1,2,4,14,1],[10,1,2,4,15,5],[10,1,3,1,0,2],[10,1,3,1,1,5],[10,1,3,1,2,79],[10,1,3,1,3,5],[10,1,3,1,5,55],[10,1,3,1,8,15],[10,1,3,1,12,1],[10,1,3,1,13,52],[10,1,3,1,15,40],[10,1,3,2,2,1],[10,1,3,2,3,1],[10,1,3,2,5,2],[10,1,3,2,13,3],[10,1,3,3,0,31],[10,1,3,3,1,8],[10,1,3,3,2,66],[10,1,3,3,3,14],[10,1,3,3,5,11],[10,1,3,3,8,3],[10,1,3,3,13,17],[10,1,3,3,15,17],[10,1,3,4,0,3],[10,1,3,4,1,11],[10,1,3,4,2,11],[10,1,3,4,3,3],[10,1,3,4,5,1],[10,1,3,4,8,1],[10,1,3,4,13,2],[10,1,3,4,15,8],[9,0,0,1,0,11],[9,0,0,1,7,9],[9,0,0,1,10,18],[9,0,0,1,14,21],[9,0,0,1,15,17],[9,0,0,3,0,54],[9,0,0,3,7,9],[9,0,0,3,10,145],[9,0,0,3,14,73],[9,0,0,3,15,40],[9,0,0,4,0,5],[9,0,0,4,7,3],[9,0,0,4,10,9],[9,0,0,4,14,11],[9,0,0,4,15,4],[9,0,1,1,0,11],[9,0,1,1,7,2],[9,0,1,1,10,35],[9,0,1,1,14,15],[9,0,1,1,15,12],[9,0,1,3,0,42],[9,0,1,3,7,7],[9,0,1,3,10,129],[9,0,1,3,14,162],[9,0,1,3,15,27],[9,0,1,4,0,7],[9,0,1,4,7,1],[9,0,1,4,10,12],[9,0,1,4,14,15],[9,0,1,4,15,4],[9,1,0,0,3,9],[9,1,1,0,5,2],[9,1,1,0,15,6],[9,1,1,1,0,3],[9,1,1,1,1,1],[9,1,1,1,2,7],[9,1,1,1,5,4],[9,1,1,1,8,1],[9,1,1,1,13,10],[9,1,1,1,14,3],[9,1,1,1,15,9],[9,1,1,2,8,1],[9,1,1,3,0,6],[9,1,1,3,1,8],[9,1,1,3,2,28],[9,1,1,3,5,12],[9,1,1,3,8,1],[9,1,1,3,11,2],[9,1,1,3,13,19],[9,1,1,3,14,1],[9,1,1,3,15,29],[9,1,1,4,0,1],[9,1,1,4,1,9],[9,1,1,4,2,6],[9,1,1,4,8,1],[9,1,1,4,13,7],[9,1,1,4,15,5],[9,1,2,0,3,1],[9,1,2,0,15,13],[9,1,2,1,1,4],[9,1,2,1,2,17],[9,1,2,1,3,2],[9,1,2,1,5,4],[9,1,2,1,13,11],[9,1,2,1,15,11],[9,1,2,2,1,2],[9,1,2,2,2,2],[9,1,2,2,3,3],[9,1,2,2,5,1],[9,1,2,2,13,1],[9,1,2,2,15,1],[9,1,2,3,0,37],[9,1,2,3,1,15],[9,1,2,3,2,139],[9,1,2,3,3,18],[9,1,2,3,5,89],[9,1,2,3,8,23],[9,1,2,3,11,1],[9,1,2,3,13,50],[9,1,2,3,15,46],[9,1,2,4,0,2],[9,1,2,4,1,17],[9,1,2,4,2,25],[9,1,2,4,3,7],[9,1,2,4,5,8],[9,1,2,4,8,2],[9,1,2,4,13,14],[9,1,2,4,15,9],[9,1,3,1,0,2],[9,1,3,1,1,4],[9,1,3,1,2,52],[9,1,3,1,3,5],[9,1,3,1,5,32],[9,1,3,1,8,5],[9,1,3,1,13,16],[9,1,3,1,15,22],[9,1,3,2,0,1],[9,1,3,2,2,1],[9,1,3,2,3,1],[9,1,3,2,4,1],[9,1,3,2,13,1],[9,1,3,3,0,18],[9,1,3,3,1,4],[9,1,3,3,2,61],[9,1,3,3,3,7],[9,1,3,3,5,45],[9,1,3,3,8,2],[9,1,3,3,12,4],[9,1,3,3,13,12],[9,1,3,3,15,14],[9,1,3,4,0,9],[9,1,3,4,1,5],[9,1,3,4,2,15],[9,1,3,4,3,1],[9,1,3,4,8,1],[9,1,3,4,13,2],[9,1,3,4,15,7],[8,0,0,1,0,3],[8,0,0,1,7,7],[8,0,0,1,10,14],[8,0,0,1,14,21],[8,0,0,3,0,44],[8,0,0,3,6,1],[8,0,0,3,7,43],[8,0,0,3,10,145],[8,0,0,3,11,1],[8,0,0,3,14,144],[8,0,0,4,0,2],[8,0,0,4,4,1],[8,0,0,4,7,6],[8,0,0,4,10,7],[8,0,0,4,14,18],[8,0,1,0,15,1],[8,0,1,1,0,8],[8,0,1,1,7,4],[8,0,1,1,10,21],[8,0,1,1,14,11],[8,0,1,1,15,3],[8,0,1,3,0,33],[8,0,1,3,7,28],[8,0,1,3,9,1],[8,0,1,3,10,146],[8,0,1,3,14,137],[8,0,1,3,15,1],[8,0,1,4,0,5],[8,0,1,4,7,5],[8,0,1,4,10,4],[8,0,1,4,14,9],[8,1,0,0,3,19],[8,1,0,0,15,3],[8,1,1,0,15,8],[8,1,1,1,1,1],[8,1,1,1,2,1],[8,1,1,1,5,1],[8,1,1,1,13,2],[8,1,1,3,0,1],[8,1,1,3,1,28],[8,1,1,3,2,93],[8,1,1,3,3,2],[8,1,1,3,5,88],[8,1,1,3,8,6],[8,1,1,3,13,77],[8,1,1,3,15,59],[8,1,1,4,1,29],[8,1,1,4,2,7],[8,1,1,4,5,2],[8,1,1,4,8,1],[8,1,1,4,13,5],[8,1,1,4,15,15],[8,1,2,0,15,8],[8,1,2,1,0,2],[8,1,2,1,2,4],[8,1,2,1,3,8],[8,1,2,1,5,3],[8,1,2,2,3,2],[8,1,2,3,0,36],[8,1,2,3,1,18],[8,1,2,3,2,123],[8,1,2,3,3,31],[8,1,2,3,5,134],[8,1,2,3,8,1],[8,1,2,3,13,78],[8,1,2,3,15,54],[8,1,2,4,0,1],[8,1,2,4,1,15],[8,1,2,4,2,13],[8,1,2,4,3,10],[8,1,2,4,5,14],[8,1,2,4,13,8],[8,1,2,4,15,9],[8,1,3,1,0,5],[8,1,3,1,1,17],[8,1,3,1,2,58],[8,1,3,1,3,7],[8,1,3,1,5,26],[8,1,3,1,13,26],[8,1,3,1,15,27],[8,1,3,2,3,1],[8,1,3,3,0,23],[8,1,3,3,1,10],[8,1,3,3,2,99],[8,1,3,3,3,13],[8,1,3,3,4,1],[8,1,3,3,5,45],[8,1,3,3,12,5],[8,1,3,3,13,11],[8,1,3,3,15,24],[8,1,3,4,0,1],[8,1,3,4,1,6],[8,1,3,4,2,9],[8,1,3,4,3,8],[8,1,3,4,5,3],[8,1,3,4,12,4],[8,1,3,4,13,5],[8,1,3,4,15,3]]};
+
+    function unpackExactCube() {
+      const { m, s, a, p, b, d } = EXACT_PACKED;
+      return d.map(row => ({
+        mes: m[row[0]],
+        sede: s[row[1]],
+        agencia: a[row[2]],
+        producto: p[row[3]],
+        base: b[row[4]],
+        count: row[5]
+      }));
+    }
+
+    const DATA_CUBE = unpackExactCube();
+    let charts = {};
+
+    function sortMonths(list) {
+      return [...list].sort((a, b) => {
+        const ia = MONTH_ORDER.indexOf(a);
+        const ib = MONTH_ORDER.indexOf(b);
+        if (ia === -1 && ib === -1) return a.localeCompare(b);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+    }
+
+    function fillSelect(id, items, defaultLabel) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">${defaultLabel}</option>`;
+      items.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function populateDropdowns() {
+      const meses = sortMonths(new Set(DATA_CUBE.map(d => d.mes)));
+      const sedes = [...new Set(DATA_CUBE.map(d => d.sede))].sort();
+      const agencias = [...new Set(DATA_CUBE.map(d => d.agencia))].sort();
+
+      fillSelect("selMes", meses, "Todos los Meses (Ene → Nov '26)");
+      fillSelect("selSede", sedes, "Todas las Sedes (Sarmiento + Alem)");
+      fillSelect("selAgencia", agencias, "Todas las Agencias");
+    }
+
+    function resetFilters() {
+      ["selMes", "selSede", "selAgencia"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "ALL";
+      });
+      applyFilters();
+    }
+
+    function getFilterState() {
+      return {
+        fMes: document.getElementById("selMes")?.value || "ALL",
+        fSede: document.getElementById("selSede")?.value || "ALL",
+        fAgencia: document.getElementById("selAgencia")?.value || "ALL"
+      };
+    }
+
+    function getFilteredData() {
+      const { fMes, fSede, fAgencia } = getFilterState();
+
+      [
+        ["selMes", fMes],
+        ["selSede", fSede],
+        ["selAgencia", fAgencia]
+      ].forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active-filter", val !== "ALL");
+      });
+
+      const activeLabels = [];
+      if (fMes !== "ALL") activeLabels.push(`Mes: ${fMes}`);
+      if (fSede !== "ALL") activeLabels.push(`Sede: ${fSede}`);
+      if (fAgencia !== "ALL") activeLabels.push(`Agencia: ${fAgencia}`);
+
+      const badgeEl = document.getElementById("activeFilterBadge");
+      if (badgeEl) {
+        badgeEl.textContent = activeLabels.length ? `Filtros activos: ${activeLabels.join(" • ")}` : "Mostrando universo completo (Sin filtros)";
+      }
+
+      return DATA_CUBE.filter(d =>
+        (fMes === "ALL" || d.mes === fMes) &&
+        (fSede === "ALL" || d.sede === fSede) &&
+        (fAgencia === "ALL" || d.agencia === fAgencia)
+      );
+    }
+
+    const fmtNum = n => Math.round(n).toLocaleString("es-AR");
+    const fmtPct = n => n.toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+
+    function applyFilters() {
+      const { fMes } = getFilterState();
+      const filtered = getFilteredData();
+
+      const grandTotal = DATA_CUBE.reduce((s, d) => s + d.count, 0);
+      const allMonths = sortMonths(new Set(DATA_CUBE.map(d => d.mes)));
+      const activeMonths = fMes === "ALL" ? allMonths : [fMes];
+
+      const byMonth = {};
+      const aggSede = {};
+      const aggAgencia = {};
+      const aggProducto = {};
+      const aggBase = {};
+
+      activeMonths.forEach(m => {
+        byMonth[m] = { mes: m, total: 0, sedes: {}, agencias: {}, productos: {}, bases: {} };
+      });
+
+      filtered.forEach(d => {
+        if (!byMonth[d.mes]) {
+          byMonth[d.mes] = { mes: d.mes, total: 0, sedes: {}, agencias: {}, productos: {}, bases: {} };
+        }
+        const bm = byMonth[d.mes];
+        bm.total += d.count;
+        bm.sedes[d.sede] = (bm.sedes[d.sede] || 0) + d.count;
+        bm.agencias[d.agencia] = (bm.agencias[d.agencia] || 0) + d.count;
+        bm.productos[d.producto] = (bm.productos[d.producto] || 0) + d.count;
+        bm.bases[d.base] = (bm.bases[d.base] || 0) + d.count;
+
+        aggSede[d.sede] = (aggSede[d.sede] || 0) + d.count;
+        aggAgencia[d.agencia] = (aggAgencia[d.agencia] || 0) + d.count;
+        aggProducto[d.producto] = (aggProducto[d.producto] || 0) + d.count;
+        aggBase[d.base] = (aggBase[d.base] || 0) + d.count;
+      });
+
+      const monthRows = activeMonths.map(m => byMonth[m] || { mes: m, total: 0, sedes: {}, agencias: {}, productos: {}, bases: {} });
+      const totalFiltered = monthRows.reduce((s, r) => s + r.total, 0);
+      const nonZeroMonths = monthRows.filter(r => r.total > 0);
+      const numMonths = Math.max(1, nonZeroMonths.length);
+      const avgMonthly = totalFiltered / numMonths;
+
+      let bestMonth = { mes: "-", total: 0 };
+      let worstMonth = { mes: "-", total: Infinity };
+      nonZeroMonths.forEach(r => {
+        if (r.total > bestMonth.total) bestMonth = r;
+        if (r.total < worstMonth.total) worstMonth = r;
+      });
+      if (worstMonth.total === Infinity) worstMonth = { mes: "-", total: 0 };
+
+      const lastRow = monthRows[monthRows.length - 1] || { mes: "-", total: 0 };
+      const prevRow = monthRows.length >= 2 ? monthRows[monthRows.length - 2] : null;
+      const momLast = prevRow && prevRow.total > 0 ? ((lastRow.total - prevRow.total) / prevRow.total) * 100 : null;
+
+      document.getElementById("kpiTotalLineas").textContent = fmtNum(totalFiltered);
+      document.getElementById("kpiShareBadge").textContent = `${fmtPct(grandTotal > 0 ? (totalFiltered / grandTotal) * 100 : 0)} del total`;
+      document.getElementById("kpiRecordsNote").textContent = `de ${fmtNum(grandTotal)} líneas totales`;
+
+      document.getElementById("kpiPromMensual").textContent = fmtNum(avgMonthly);
+      document.getElementById("kpiActiveMonths").textContent = `${numMonths} ${numMonths === 1 ? "mes" : "meses"}`;
+
+      document.getElementById("kpiMejorMes").textContent = bestMonth.mes;
+      document.getElementById("kpiMejorMesVal").textContent = `${fmtNum(bestMonth.total)} líneas`;
+      document.getElementById("kpiPeorMesNote").textContent = `Mín: ${worstMonth.mes} (${fmtNum(worstMonth.total)})`;
+
+      document.getElementById("kpiUltimoMes").textContent = `${MONTH_SHORT[lastRow.mes] || lastRow.mes}: ${fmtNum(lastRow.total)}`;
+      document.getElementById("kpiMomBadge").textContent =
+        momLast === null ? lastRow.mes : `${momLast >= 0 ? "+" : ""}${fmtPct(momLast)} vs ${MONTH_SHORT[prevRow.mes] || prevRow.mes}`;
+
+      const estUnicas = Math.round(totalFiltered * (22510 / 22543));
+      document.getElementById("kpiUnicas").textContent = fmtNum(estUnicas);
+
+      const sedeKeys = Object.keys(aggSede).filter(k => aggSede[k] > 0).sort((a, b) => aggSede[b] - aggSede[a]);
+      const agenciaKeys = Object.keys(aggAgencia).filter(k => aggAgencia[k] > 0).sort((a, b) => aggAgencia[b] - aggAgencia[a]);
+      const productoKeys = Object.keys(aggProducto).filter(k => aggProducto[k] > 0).sort((a, b) => aggProducto[b] - aggProducto[a]);
+      const allBaseKeysSorted = Object.keys(aggBase).filter(k => aggBase[k] > 0).sort((a, b) => aggBase[b] - aggBase[a]);
+      const topBasesKeys = allBaseKeysSorted.slice(0, 8);
+      const otherBasesKeys = allBaseKeysSorted.slice(8);
+
+      // Renderizar siempre los 4 cuadros horizontales
+      renderHorizontalMatrix({
+        theadId: "theadSede", tbodyId: "tbodySede", tfootId: "tfootSede",
+        dimHeader: "Sede Call Center", monthRows, rowKeys: sedeKeys,
+        accessor: (mRow, key) => mRow.sedes[key] || 0, totalFiltered
+      });
+
+      renderHorizontalMatrix({
+        theadId: "theadAgencia", tbodyId: "tbodyAgencia", tfootId: "tfootAgencia",
+        dimHeader: "Agencia", monthRows, rowKeys: agenciaKeys,
+        accessor: (mRow, key) => mRow.agencias[key] || 0, totalFiltered
+      });
+
+      const coreProdOrder = ["POSPAGO", "LÍNEA NUEVA", "PREPAGO", "FWA"];
+      const coreProdKeys = coreProdOrder.filter(k => (aggProducto[k] || 0) > 0);
+      const extraProdKeys = productoKeys.filter(k => !coreProdOrder.includes(k) && k !== "MIGRA");
+      const orderedCoreProdKeys = [...coreProdKeys, ...extraProdKeys];
+      const orderedAllProdKeys = [...orderedCoreProdKeys];
+      if ((aggProducto["MIGRA"] || 0) > 0) orderedAllProdKeys.push("MIGRA");
+
+      renderHorizontalMatrix({
+        theadId: "theadProducto",
+        tbodyId: "tbodyProducto",
+        tfootId: "tfootProducto",
+        dimHeader: "Tipo de Producto",
+        monthRows,
+        rowKeys: orderedAllProdKeys,
+        accessor: (mRow, key) => mRow.productos[key] || 0,
+        totalFiltered,
+        subtotalConfig: {
+          label: "Subtotal (Pospago + Línea Nueva + Prepago + FWA)",
+          keys: orderedCoreProdKeys
+        }
+      });
+
+      const baseMatrixRows = [...topBasesKeys];
+      if (otherBasesKeys.length > 0) baseMatrixRows.push("OTRAS BASES");
+
+      renderHorizontalMatrix({
+        theadId: "theadBases", tbodyId: "tbodyBases", tfootId: "tfootBases",
+        dimHeader: "Base de Datos", monthRows, rowKeys: baseMatrixRows,
+        accessor: (mRow, key) => {
+          if (key === "OTRAS BASES") {
+            return otherBasesKeys.reduce((acc, bk) => acc + (mRow.bases[bk] || 0), 0);
+          }
+          return mRow.bases[key] || 0;
+        }, totalFiltered
+      });
+
+      // Renderizar gráficos (Chart.js si está disponible, o motor nativo Canvas 2D si CDN está bloqueado)
+      renderAllCharts(monthRows, sedeKeys, agenciaKeys, productoKeys, topBasesKeys.slice(0, 6), aggSede, aggProducto, aggBase);
+    }
+
+    function renderHorizontalMatrix({ theadId, tbodyId, tfootId, dimHeader, monthRows, rowKeys, accessor, totalFiltered, subtotalConfig = null }) {
+      const thead = document.getElementById(theadId);
+      const tbody = document.getElementById(tbodyId);
+      const tfoot = document.getElementById(tfootId);
+
+      let headHtml = `<tr><th>${dimHeader}</th>`;
+      monthRows.forEach(m => { headHtml += `<th>${MONTH_SHORT[m.mes] || m.mes}</th>`; });
+      headHtml += `<th class="col-total">Total Acum.</th><th class="col-share">% Part.</th></tr>`;
+      thead.innerHTML = headHtml;
+
+      const colTotals = new Array(monthRows.length).fill(0);
+      let grandRowTotal = 0;
+      let bodyHtml = "";
+
+      const subColTotals = subtotalConfig ? new Array(monthRows.length).fill(0) : null;
+      let subGrandTotal = 0;
+      const subKeySet = subtotalConfig ? new Set(subtotalConfig.keys) : null;
+      const lastSubKey = subtotalConfig && subtotalConfig.keys.length > 0 ? subtotalConfig.keys[subtotalConfig.keys.length - 1] : null;
+
+      if (rowKeys.length === 0) {
+        bodyHtml = `<tr><td colspan="${monthRows.length + 3}" style="text-align:center;color:#64748b;padding:18px;">Sin registros para los filtros seleccionados</td></tr>`;
+      } else {
+        rowKeys.forEach(key => {
+          let rowSum = 0;
+          let rowCells = `<td>${key}</td>`;
+          const inSub = subKeySet && subKeySet.has(key);
+          monthRows.forEach((m, idx) => {
+            const val = accessor(m, key);
+            rowSum += val;
+            colTotals[idx] += val;
+            if (inSub) subColTotals[idx] += val;
+            rowCells += `<td>${val === 0 ? '<span style="color:#cbd5e1;">0</span>' : fmtNum(val)}</td>`;
+          });
+          grandRowTotal += rowSum;
+          if (inSub) subGrandTotal += rowSum;
+          const share = totalFiltered > 0 ? (rowSum / totalFiltered) * 100 : 0;
+          rowCells += `<td class="cell-total">${fmtNum(rowSum)}</td>`;
+          rowCells += `<td class="cell-share">${fmtPct(share)}</td>`;
+          bodyHtml += `<tr>${rowCells}</tr>`;
+
+          if (subtotalConfig && key === lastSubKey) {
+            let subCells = `<td>${subtotalConfig.label}</td>`;
+            subColTotals.forEach(sv => {
+              subCells += `<td>${sv === 0 ? '<span style="color:#94a3b8;">0</span>' : fmtNum(sv)}</td>`;
+            });
+            const subShare = totalFiltered > 0 ? (subGrandTotal / totalFiltered) * 100 : 0;
+            subCells += `<td>${fmtNum(subGrandTotal)}</td>`;
+            subCells += `<td>${fmtPct(subShare)}</td>`;
+            bodyHtml += `<tr class="subtotal-row">${subCells}</tr>`;
+          }
+        });
+      }
+      tbody.innerHTML = bodyHtml;
+
+      let footTotalHtml = `<tr><td>TOTAL N° LÍNEA</td>`;
+      colTotals.forEach(val => { footTotalHtml += `<td>${fmtNum(val)}</td>`; });
+      footTotalHtml += `<td>${fmtNum(grandRowTotal)}</td><td>100,0%</td></tr>`;
+
+      let footMomHtml = `<tr class="mom-row"><td>Var. Intermensual (MoM %)</td>`;
+      colTotals.forEach((val, idx) => {
+        if (idx === 0 || colTotals[idx - 1] === 0) {
+          footMomHtml += `<td style="color:#64748b;">—</td>`;
+        } else {
+          const pct = ((val - colTotals[idx - 1]) / colTotals[idx - 1]) * 100;
+          const color = pct >= 0 ? "#15803d" : "#be123c";
+          footMomHtml += `<td style="color:${color};">${pct >= 0 ? "+" : ""}${fmtPct(pct)}</td>`;
+        }
+      });
+      footMomHtml += `<td>—</td><td>—</td></tr>`;
+
+      tfoot.innerHTML = footTotalHtml + footMomHtml;
+    }
+
+    function destroyChart(key) {
+      if (charts[key]) {
+        try { charts[key].destroy(); } catch (e) {}
+        delete charts[key];
+      }
+    }
+
+    // =========================================================================
+    // MOTOR NATIVO CANVAS 2D DE RESPALDO (SI EL VISOR BLOQUEA SCRIPTS EXTERNOS)
+    // =========================================================================
+    function prepCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, rect.width || 600);
+      const h = Math.max(220, rect.height || 260);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawFallbackLineChart(canvasId, labels, datasets) {
+      const { ctx, w, h } = prepCanvas(canvasId);
+      const padL = 52, padR = 20, padT = 38, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Legend
+      ctx.font = "600 11px sans-serif";
+      let lx = padL;
+      datasets.forEach(ds => {
+        ctx.fillStyle = ds.color;
+        ctx.beginPath();
+        ctx.arc(lx + 5, 16, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#334155";
+        ctx.fillText(ds.label, lx + 14, 20);
+        lx += ctx.measureText(ds.label).width + 28;
+      });
+
+      let maxVal = 0;
+      datasets.forEach(ds => ds.data.forEach(v => { if (v > maxVal) maxVal = v; }));
+      maxVal = maxVal > 0 ? Math.ceil(maxVal * 1.12 / 100) * 100 : 100;
+
+      // Grid lines
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 10px sans-serif";
+      ctx.textAlign = "right";
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + plotH - (plotH * i / 4);
+        const val = Math.round(maxVal * i / 4);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(val.toLocaleString("es-AR"), padL - 7, y + 3);
+      }
+
+      // X labels
+      const stepX = labels.length > 1 ? plotW / (labels.length - 1) : plotW / 2;
+      ctx.textAlign = "center";
+      labels.forEach((lbl, idx) => {
+        const x = labels.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+        ctx.fillStyle = "#475569";
+        ctx.fillText(lbl, x, h - 10);
+      });
+
+      // Lines
+      datasets.forEach(ds => {
+        ctx.strokeStyle = ds.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ds.data.forEach((val, idx) => {
+          const x = labels.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+          const y = padT + plotH - (val / maxVal) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = ds.color;
+        ds.data.forEach((val, idx) => {
+          const x = labels.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+          const y = padT + plotH - (val / maxVal) * plotH;
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+    }
+
+    function drawFallbackPieChart(canvasId, entries, colors, isDonut = false) {
+      const { ctx, w, h } = prepCanvas(canvasId);
+      const total = entries.reduce((s, e) => s + e[1], 0);
+      if (total <= 0) return;
+
+      const cx = w * 0.34;
+      const cy = h * 0.52;
+      const radius = Math.min(cx - 18, h * 0.42);
+      let startAngle = -Math.PI / 2;
+
+      entries.forEach((e, idx) => {
+        const sliceAngle = (e[1] / total) * Math.PI * 2;
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        startAngle += sliceAngle;
+      });
+
+      if (isDonut) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.58, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Right Legend
+      let ly = 36;
+      const lx = w * 0.64;
+      ctx.font = "600 11px sans-serif";
+      ctx.textAlign = "left";
+      entries.forEach((e, idx) => {
+        const pct = ((e[1] / total) * 100).toFixed(1).replace(".", ",") + "%";
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.fillRect(lx, ly - 9, 11, 11);
+        ctx.fillStyle = "#1e293b";
+        ctx.fillText(`${e[0]} (${pct})`, lx + 16, ly);
+        ly += 24;
+      });
+    }
+
+    function drawFallbackHBarChart(canvasId, entries) {
+      const { ctx, w, h } = prepCanvas(canvasId);
+      if (!entries.length) return;
+      const maxVal = Math.max(...entries.map(e => e[1]), 1);
+      const padL = 148, padR = 52, padT = 16, padB = 16;
+      const plotW = w - padL - padR;
+      const rowH = (h - padT - padB) / entries.length;
+
+      entries.forEach((e, idx) => {
+        const y = padT + idx * rowH;
+        const barH = Math.min(20, rowH * 0.65);
+        const by = y + (rowH - barH) / 2;
+        const bw = (e[1] / maxVal) * plotW;
+
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "600 11px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(e[0], padL - 10, by + barH * 0.72);
+
+        ctx.fillStyle = "#6366f1";
+        ctx.fillRect(padL, by, bw, barH);
+
+        ctx.fillStyle = "#334155";
+        ctx.textAlign = "left";
+        ctx.fillText(fmtNum(e[1]), padL + bw + 6, by + barH * 0.72);
+      });
+    }
+
+    function renderAllCharts(monthRows, sedeKeys, agenciaKeys, productoKeys, topBaseKeys, aggSede, aggProducto, aggBase) {
+      const labelsMes = monthRows.map(r => MONTH_SHORT[r.mes] || r.mes);
+
+      const sedeColors = { Sarmiento: "#0284c7", Alem: "#10b981", Gorriti: "#f59e0b" };
+      const sedeFallback = ["#0284c7", "#10b981", "#6366f1"];
+      const agColors = { PLUSCEL: "#8b5cf6", MOVILBIT: "#0284c7", ICH: "#ef4444", FIBRAWAY: "#f97316" };
+      const prColors = { POSPAGO: "#0f4c81", "LÍNEA NUEVA": "#0ea5e9", PREPAGO: "#10b981", FWA: "#f59e0b", MIGRA: "#8b5cf6" };
+      const basePalette = ["#0284c7", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#0d9488"];
+
+      const sedeDatasets = sedeKeys.map((sk, i) => ({
+        label: sk,
+        data: monthRows.map(r => r.sedes[sk] || 0),
+        color: sedeColors[sk] || sedeFallback[i % sedeFallback.length]
+      }));
+
+      const agDatasets = agenciaKeys.map(ak => ({
+        label: ak,
+        data: monthRows.map(r => r.agencias[ak] || 0),
+        color: agColors[ak] || "#6366f1"
+      }));
+
+      const prodDatasets = productoKeys.map(pk => ({
+        label: pk,
+        data: monthRows.map(r => r.productos[pk] || 0),
+        color: prColors[pk] || "#6366f1"
+      }));
+
+      const baseDatasets = topBaseKeys.map((bk, i) => ({
+        label: bk,
+        data: monthRows.map(r => r.bases[bk] || 0),
+        color: basePalette[i % basePalette.length]
+      }));
+
+      const sedeEntries = Object.entries(aggSede).sort((a, b) => b[1] - a[1]);
+      const sedePieColorMap = { Sarmiento: "#0284c7", Alem: "#ef4444" };
+      const sedePieColors = sedeEntries.map(e => sedePieColorMap[e[0]] || "#6366f1");
+
+      const prodEntries = Object.entries(aggProducto).sort((a, b) => b[1] - a[1]);
+      const prodPieColors = ["#0f4c81", "#0ea5e9", "#10b981", "#f59e0b", "#6366f1"];
+
+      const baseEntries = Object.entries(aggBase).sort((a, b) => b[1] - a[1]).slice(0, 7);
+
+      if (typeof Chart !== "undefined") {
+        try {
+          const buildLine = (key, id, dsList) => {
+            destroyChart(key);
+            charts[key] = new Chart(document.getElementById(id).getContext("2d"), {
+              type: "line",
+              data: {
+                labels: labelsMes,
+                datasets: dsList.map(ds => ({
+                  label: ds.label, data: ds.data,
+                  borderColor: ds.color, backgroundColor: ds.color,
+                  borderWidth: 2.4, tension: 0.28, pointRadius: 3.5, fill: false
+                }))
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: { legend: { position: "top", labels: { usePointStyle: true, boxWidth: 10, font: { size: 11, weight: "600" } } } },
+                scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#f1f5f9" } } }
+              }
+            });
+          };
+
+          buildLine("evolSede", "chartEvolSede", sedeDatasets);
+          buildLine("evolAgencia", "chartEvolAgencia", agDatasets);
+          buildLine("evolProducto", "chartEvolProducto", prodDatasets);
+          buildLine("evolBases", "chartEvolBases", baseDatasets);
+
+          destroyChart("sedeShare");
+          charts.sedeShare = new Chart(document.getElementById("chartSedeShare").getContext("2d"), {
+            type: "pie",
+            data: {
+              labels: sedeEntries.map(e => e[0]),
+              datasets: [{ data: sedeEntries.map(e => e[1]), backgroundColor: sedePieColors, borderWidth: 2, borderColor: "#ffffff" }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { position: "bottom", labels: { usePointStyle: true, font: { weight: "600" } } } }
+            }
+          });
+
+          destroyChart("productoShare");
+          charts.productoShare = new Chart(document.getElementById("chartProductoShare").getContext("2d"), {
+            type: "doughnut",
+            data: {
+              labels: prodEntries.map(e => e[0]),
+              datasets: [{ data: prodEntries.map(e => e[1]), backgroundColor: prodPieColors, borderWidth: 2, borderColor: "#ffffff" }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, cutout: "62%",
+              plugins: { legend: { position: "right", labels: { boxWidth: 12, font: { size: 11, weight: "600" } } } }
+            }
+          });
+
+          destroyChart("basesRanking");
+          charts.basesRanking = new Chart(document.getElementById("chartBasesRanking").getContext("2d"), {
+            type: "bar",
+            data: {
+              labels: baseEntries.map(e => e[0]),
+              datasets: [{ label: "N° Línea", data: baseEntries.map(e => e[1]), backgroundColor: "#6366f1", borderRadius: 5 }]
+            },
+            options: {
+              indexAxis: "y", responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { x: { beginAtZero: true, grid: { color: "#f1f5f9" } }, y: { grid: { display: false }, ticks: { font: { size: 11, weight: "600" } } } }
+            }
+          });
+          return;
+        } catch (e) {
+          console.warn("Fallback a motor nativo Canvas 2D:", e);
+        }
+      }
+
+      // Fallback nativo si Chart.js no está disponible (offline / preview restringido)
+      drawFallbackLineChart("chartEvolSede", labelsMes, sedeDatasets);
+      drawFallbackLineChart("chartEvolAgencia", labelsMes, agDatasets);
+      drawFallbackLineChart("chartEvolProducto", labelsMes, prodDatasets);
+      drawFallbackLineChart("chartEvolBases", labelsMes, baseDatasets);
+      drawFallbackPieChart("chartSedeShare", sedeEntries, sedePieColors, false);
+      drawFallbackPieChart("chartProductoShare", prodEntries, prodPieColors, true);
+      drawFallbackHBarChart("chartBasesRanking", baseEntries);
+    }
+
+    function initDashboard() {
+      populateDropdowns();
+      applyFilters();
+    }
+
+    // Ejecución inmediata + listeners de carga para máxima compatibilidad
+    initDashboard();
+    window.addEventListener("DOMContentLoaded", initDashboard);
+    window.addEventListener("resize", () => {
+      if (typeof Chart === "undefined") applyFilters();
+    });
+  </script>
+</body>
+</html>
